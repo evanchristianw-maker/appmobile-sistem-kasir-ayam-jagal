@@ -3,8 +3,8 @@
         "baseUrl": ".",
         "ignoreDeprecations": "6.0",
         "paths": {
-            "@/*": ["resources/js/*"],
-            "ziggy-js": ["./vendor/tightenco/ziggy"]
+            "@/*": ["src/js/*"],
+            "ziggy-js": ["../backend/vendor/tightenco/ziggy"]
         }
     },
     "exclude": ["node_modules", "vendor"]
