@@ -1,158 +1,58 @@
-# Sistem Kasir Ayam Jagal
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Sistem kasir berbasis website untuk UMKM Ayam Jagal (Jl. Gotong Royong No. 14, Jagalan, Jebres, Surakarta).
-Dikembangkan oleh **CTRL Z TEAM (Kelompok 1)**, D3 Teknik Informatika, Sekolah Vokasi, Universitas Sebelas Maret.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-## Fitur
+## About Laravel
 
-**Admin (pemilik)**
-- Dashboard ringkasan penjualan dan grafik
-- Kelola menu dan harga: kategori, deskripsi, foto, status aktif/nonaktif, hapus (soft delete)
-- Kelola rekening bank untuk pembayaran transfer
-- Laporan penjualan dan laporan keuangan (rekap pemasukan) berdasarkan periode
-- Notifikasi transaksi
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-**Kasir**
-- Mencatat pesanan (keranjang, jumlah, total otomatis)
-- Pembayaran tunai (kembalian otomatis), QRIS, dan transfer bank (status Menunggu Konfirmasi, Selesai, Dibatalkan)
-- Struk transaksi (pencetakan opsional)
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Di luar cakupan: stok bahan, pengantaran, integrasi GoFood/GrabFood/ShopeeFood, payment gateway, aplikasi mobile native, akuntansi menyeluruh, dan pencatatan pengeluaran.
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-## Teknologi
+## Learning Laravel
 
-| Komponen | Versi / Keterangan |
-|---|---|
-| PHP | 8.3 |
-| Laravel | + Laravel Breeze (Inertia + Vue) |
-| Frontend | Vue 3, Inertia.js, Tailwind CSS v3, Vite |
-| Database | MySQL |
-| Node.js | LTS |
-| Composer | 2.x |
-| Laporan PDF | barryvdh/laravel-dompdf |
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-> Seluruh anggota tim memakai **PHP 8.3** dan **Tailwind CSS v3**. Jangan menjalankan upgrade versi sendiri-sendiri.
+In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## Menjalankan di Lokal
+You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
-Prasyarat: PHP 8.3, Composer, Node.js LTS, MySQL (Laragon atau XAMPP), dan Git.
+## Agentic Development
 
-```powershell
-git clone <url-repo>
-cd kasir-ayam-jagal
-git checkout develop
+Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
 
-composer install
-npm install
+```bash
+composer require laravel/boost --dev
 
-copy .env.example .env
-php artisan key:generate
+php artisan boost:install
 ```
 
-Buat database `kasir_ayam_jagal` (HeidiSQL atau phpMyAdmin), lalu sesuaikan `.env`:
+Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
-```
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=kasir_ayam_jagal
-DB_USERNAME=root
-DB_PASSWORD=
-```
+## Contributing
 
-Lanjutkan:
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-```powershell
-php artisan migrate --seed
-php artisan storage:link
-php artisan serve
-```
+## Code of Conduct
 
-Di terminal kedua:
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-```powershell
-npm run dev
-```
+## Security Vulnerabilities
 
-Buka `http://127.0.0.1:8000`.
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-### Akun awal
+## License
 
-Akun Admin dan Kasir dibuat oleh seeder (`database/seeders/DatabaseSeeder.php`).
-**Ganti password bawaan sebelum serah terima**, dan jangan menyimpan password asli di repositori.
-
-## Struktur Proyek
-
-```
-app/
-  Http/Controllers/    MenuController, TransaksiController, LaporanPenjualanController, dst.
-  Http/Middleware/     RoleMiddleware (pembatasan akses per peran)
-  Models/              User, Menu, Transaksi, DetailTransaksi, dst.
-database/
-  migrations/          struktur tabel
-  seeders/             akun dan data awal
-resources/js/
-  Pages/               Admin/, Auth/, Cashier/
-  Components/          komponen per halaman (Admin, Cashier)
-  Composables/         logika tampilan (menu, transaksi kasir, laporan)
-routes/web.php         daftar rute
-tests/Feature/         pengujian (pembayaran, menu nonaktif, autentikasi)
-```
-
-## Pengujian
-
-```powershell
-php artisan test
-```
-
-## Alur Kerja Git
-
-- Branch: `main` (stabil), `develop` (integrasi), `feature/...` atau `fix/...` (pekerjaan).
-- Satu fitur satu branch, digabung lewat Pull Request ke `develop` dan ditinjau satu anggota lain.
-- Jalankan `git pull origin develop` sebelum mulai bekerja.
-- Format commit: `feat:`, `fix:`, `docs:`, `chore:`.
-- Jangan commit `.env`, `vendor/`, `node_modules/`, dan `package-lock.json` yang berubah karena `npm install` saja.
-
-Setelah `git pull`, jalankan hanya yang diperlukan:
-
-| Jika berubah | Jalankan |
-|---|---|
-| `composer.json` / `composer.lock` | `composer install` |
-| `package.json` / `package-lock.json` | `npm install` |
-| `database/migrations/` | `php artisan migrate` |
-| `.env.example` | tambahkan variabel baru ke `.env` |
-
-## Masalah Umum
-
-| Gejala | Penyebab dan solusi |
-|---|---|
-| `Access denied for user 'root'` | Periksa `DB_USERNAME` dan `DB_PASSWORD` di `.env`, pastikan MySQL menyala. Coba `DB_HOST=localhost` bila `127.0.0.1` ditolak, lalu `php artisan config:clear`. |
-| Perintah `php artisan` gagal di terminal WSL | Gunakan **PowerShell** atau Git Bash (Windows), bukan terminal WSL. |
-| `Table '...' doesn't exist` | Migration baru belum dijalankan: `php artisan migrate`. |
-| Foto menu tidak tampil | Jalankan `php artisan storage:link`. |
-| `Unable to locate file in Vite manifest` | Jalankan `npm run dev` atau `npm run build`. |
-| Versi PHP tidak sesuai | Pilih PHP 8.3 di Laragon, lalu buka terminal baru dan cek `php -v`. |
-
-## Deploy (garis besar, shared hosting PHP/MySQL)
-
-1. `composer install --no-dev --optimize-autoloader`
-2. `npm run build`, lalu unggah folder `public/build`.
-3. Atur `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, dan koneksi database.
-4. `php artisan key:generate` (jika belum), `php artisan migrate --force`, `php artisan storage:link`.
-5. Arahkan document root domain ke folder `public/`.
-6. Ganti password akun Admin dan Kasir di server.
-
-## Dokumentasi Lain
-
-- Statement of Work, Project Charter, dan WBS
-- Software Requirements Specification (SRS)
-- Panduan Penggunaan Sistem (untuk Admin dan Kasir)
-
-## Tim
-
-| Nama | Peran |
-|---|---|
-| Evan Christian Widodo | Project Manager |
-| Devora Sherly Christa Aurelia | UI/UX Designer |
-| Faizin Anindito Senoputro | Backend Developer |
-| Daffa Harashta Rizky Pratama | Frontend Developer |
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
