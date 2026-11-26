@@ -56,7 +56,7 @@ const totalItems = computed(() => {
                     :key="item.id"
                     class="cart-item"
                 >
-                                        <div class="cart-item-info">
+                    <div class="cart-item-info">
                         <div v-if="item.image" class="cart-item-image">
                             <img
                                 :src="item.image"
@@ -74,7 +74,8 @@ const totalItems = computed(() => {
                             <span>{{ formatCurrency(item.price) }}</span>
                         </div>
                     </div>
-<div class="cart-item-actions">
+
+                    <div class="cart-item-actions">
                         <div class="quantity-control">
                             <button
                                 type="button"
@@ -231,11 +232,13 @@ const totalItems = computed(() => {
     flex-direction: column;
 }
 
+/* Susunan bertumpuk di semua ukuran layar:
+   baris atas = foto + nama, baris bawah = jumlah, subtotal, hapus */
 .cart-item {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
     padding: 16px 0;
     border-bottom: 1px solid #eeeeee;
     animation: cartItemAppear 0.25s ease both;
@@ -282,10 +285,12 @@ const totalItems = computed(() => {
 
 .cart-item-details {
     min-width: 0;
+    flex: 1;
 }
 
 .cart-item-details h3 {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
     margin: 0 0 6px;
     color: #303030;
     font-size: 14px;
@@ -298,9 +303,11 @@ const totalItems = computed(() => {
 }
 
 .cart-item-actions {
+    width: 100%;
     display: flex;
     align-items: center;
-    gap: 13px;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .quantity-control {
@@ -353,7 +360,8 @@ const totalItems = computed(() => {
 }
 
 .cart-item-subtotal {
-    min-width: 95px;
+    min-width: 0;
+    margin-left: auto;
     color: #333333;
     font-size: 13px;
     text-align: right;
@@ -362,6 +370,7 @@ const totalItems = computed(() => {
 .cart-remove-button {
     width: 34px;
     height: 34px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -506,23 +515,6 @@ const totalItems = computed(() => {
         font-size: 12px;
     }
 
-    .cart-item {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .cart-item-actions {
-        width: 100%;
-        justify-content: space-between;
-        gap: 8px;
-    }
-
-    .cart-item-subtotal {
-        min-width: 0;
-        margin-left: auto;
-    }
-
     .cart-total-row strong {
         font-size: 18px;
     }
@@ -544,6 +536,3 @@ const totalItems = computed(() => {
     }
 }
 </style>
-
-
-
