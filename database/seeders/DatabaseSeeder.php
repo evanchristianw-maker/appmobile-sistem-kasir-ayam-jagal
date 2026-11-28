@@ -4,29 +4,39 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Membuat atau memperbarui akun Admin
+        $adminPassword = env('SEEDER_ADMIN_PASSWORD') ?? (app()->isLocal() ? 'adminjagal123' : Str::random(16));
+        $kasirPassword = env('SEEDER_KASIR_PASSWORD') ?? (app()->isLocal() ? 'kasirjagal123' : Str::random(16));
+
         User::updateOrCreate(
-            ['username' => 'admin'],
+            ['username' => env('SEEDER_ADMIN_USERNAME', 'admin')],
             [
                 'nama_lengkap' => 'Administrator UMKM Ayam Jagal',
-                'password' => 'adminjagal123',
+                'password' => $adminPassword,
                 'role' => 'admin',
             ]
         );
 
-        // Membuat atau memperbarui akun Kasir
         User::updateOrCreate(
-            ['username' => 'kasir'],
+            ['username' => env('SEEDER_KASIR_USERNAME', 'kasir')],
             [
                 'nama_lengkap' => 'Kasir UMKM Ayam Jagal',
-                'password' => 'kasirjagal123',
+                'password' => $kasirPassword,
                 'role' => 'kasir',
             ]
         );
+
+        if (! app()->isLocal() && ! env('SEEDER_ADMIN_PASSWORD')) {
+            $this->command?->info("Default Admin password generated: {$adminPassword}");
+        }
+
+        if (! app()->isLocal() && ! env('SEEDER_KASIR_PASSWORD')) {
+            $this->command?->info("Default Kasir password generated: {$kasirPassword}");
+        }
     }
 }
