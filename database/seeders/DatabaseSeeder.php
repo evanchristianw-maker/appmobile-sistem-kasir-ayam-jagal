@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'admin'],
             [
                 'nama_lengkap' => 'Administrator UMKM Ayam Jagal',
-                'password' => 'Admin12345!',
+                'password' => 'adminjagal123',
                 'role' => 'admin',
             ]
         );
@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
             ['username' => 'kasir'],
             [
                 'nama_lengkap' => 'Kasir UMKM Ayam Jagal',
-                'password' => 'Kasir12345!',
+                'password' => 'kasirjagal123',
                 'role' => 'kasir',
             ]
         );
