@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MenuController;
+use Inertia\Middleware\EncryptHistory;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\LaporanPenjualanController;
 use App\Http\Controllers\DashboardController;
@@ -21,7 +22,7 @@ Route::get('/', function () {
 // SEMUA ROUTE TERAUTENTIKASI (ANTI-BACK CACHE)
 // ==========================================
 
-Route::middleware(['auth', 'prevent.back'])->group(function () {
+Route::middleware(['auth', 'prevent.back', EncryptHistory::class])->group(function () {
 
     // Dashboard Berdasarkan Role
     Route::get('/dashboard', function () {
