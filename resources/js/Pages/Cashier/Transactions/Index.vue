@@ -1,5 +1,5 @@
 ﻿<script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { router, usePage } from "@inertiajs/vue3";
 
 import CashierHeader from "@/Components/Cashier/Transactions/CashierHeader.vue";
@@ -11,14 +11,9 @@ import CashierLogoutModal from "@/Components/Cashier/Transactions/CashierLogoutM
 import useCashierTransaction from "@/Composables/useCashierTransaction";
 
 const props = defineProps({
-    menus: {
-        type: Array,
-        default: () => [],
-    },
-    rekeningBanks: {
-        type: Array,
-        default: () => [],
-    },
+    menus: { type: Array, default: () => [] },
+    rekeningBanks: { type: Array, default: () => [] },
+    transaksi: { type: Object, default: null },
 });
 
 const page = usePage();
@@ -66,10 +61,17 @@ const {
     clearCart,
     clearTransactionResult,
     formatRupiah,
-    restoreTransactionResult,
 } = useCashierTransaction(props.menus, props.rekeningBanks);
 
-restoreTransactionResult();
+// Struk dimuat dari alamat (props), bukan dari state,
+// supaya refresh dan tombol Back konsisten
+watch(
+    () => props.transaksi,
+    (nilai) => {
+        transactionResult.value = nilai ?? null;
+    },
+    { immediate: true },
+);
 
 const logout = () => {
     router.post(route("logout"));
@@ -92,6 +94,25 @@ const finishTransaction = async () => {
 
     if (result) {
         showPayment.value = false;
+
+        // Coba semua kemungkinan nama field, dari hasil maupun dari state
+        const sumber =
+            (typeof result === "object" ? result : null) ||
+            transactionResult.value ||
+            {};
+
+        const nomor =
+            sumber.nomor_transaksi ||
+            sumber.kode_transaksi ||
+            sumber.transaction_number ||
+            null;
+
+        // Kosongkan keranjang agar tombol Back tidak memunculkan pesanan lama
+        clearCart();
+
+        if (nomor) {
+            router.visit(route("cashier.transactions.show", nomor));
+        }
     }
 };
 
@@ -120,6 +141,9 @@ const startNewTransaction = () => {
     showPayment.value = false;
     errors.value = {};
     errorMessage.value = "";
+
+    // Kembali ke alamat kasir utama
+    router.visit(route("cashier.transactions.index"));
 };
 
 const transactionNumber = computed(() => {
@@ -245,16 +269,16 @@ const printReceipt = () => {
                 </div>
 
                 <div v-else class="payment-workspace">
-                <CashierPayment
-                    :total="total"
-                    :processing="processing"
-                    :rekening-banks="props.rekeningBanks"
-                    v-model:payment-method="paymentMethod"
-                    v-model:cash-received="cashReceived"
-                    v-model:selected-rekening-bank-id="selectedRekeningBankId"
-                    @back="backToCart"
-                    @submit="finishTransaction"
-                />
+                    <CashierPayment
+                        :total="total"
+                        :processing="processing"
+                        :rekening-banks="props.rekeningBanks"
+                        v-model:payment-method="paymentMethod"
+                        v-model:cash-received="cashReceived"
+                        v-model:selected-rekening-bank-id="selectedRekeningBankId"
+                        @back="backToCart"
+                        @submit="finishTransaction"
+                    />
 
                     <div
                         v-if="errorMessage"

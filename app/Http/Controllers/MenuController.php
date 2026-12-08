@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
+use App\Models\Transaksi;
 use App\Models\RekeningBank;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -140,7 +141,37 @@ class MenuController extends Controller
     /**
      * Menampilkan daftar menu aktif untuk kasir.
      */
+        /**
+     * Menampilkan daftar menu aktif untuk kasir.
+     */
     public function cashierIndex(): Response
+    {
+        return Inertia::render('Cashier/Transactions/Index', $this->dataKasir());
+    }
+
+    /**
+     * Menampilkan struk berdasarkan nomor transaksi di alamat.
+     * Halamannya sama dengan kasir, tetapi struk dimuat dari basis data.
+     */
+    public function cashierShow(Request $request, Transaksi $transaksi): Response
+    {
+        // Kasir hanya boleh membuka struk miliknya sendiri
+        abort_if(
+            $transaksi->user_id !== $request->user()->id,
+            403,
+            'Anda tidak dapat membuka transaksi milik kasir lain.'
+        );
+
+        return Inertia::render('Cashier/Transactions/Index', [
+            ...$this->dataKasir(),
+            'transaksi' => $transaksi->load('detailTransaksis.menu'),
+        ]);
+    }
+
+    /**
+     * Data menu aktif dan rekening bank aktif untuk halaman kasir.
+     */
+    private function dataKasir(): array
     {
         $menus = Menu::where('status_menu', true)
             ->latest()
@@ -170,9 +201,9 @@ class MenuController extends Controller
                 ];
             });
 
-        return Inertia::render('Cashier/Transactions/Index', [
+        return [
             'menus' => $menus,
             'rekeningBanks' => $rekeningBanks,
-        ]);
+        ];
     }
 }
