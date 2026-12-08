@@ -9,13 +9,12 @@ use Illuminate\Support\Facades\Route;
 // GUEST ROUTES (BELUM LOGIN)
 // ==========================================
 
-Route::middleware('guest')->group(function () {
-
-    // Login
+Route::middleware(['guest', 'prevent.back'])->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    // biarkan route guest lainnya tetap di dalam grup ini
 });
 
 // ==========================================

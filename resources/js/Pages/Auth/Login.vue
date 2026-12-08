@@ -1,9 +1,9 @@
 <script setup>
-// Mengimpor ref untuk mengatur tampil/sembunyinya password
-import { ref } from "vue";
+// Mengimpor lifecycle hooks & ref dari Vue
+import { ref, onMounted, onUnmounted } from "vue";
 
-// Mengimpor komponen Inertia.js
-import { Head, Link, useForm } from "@inertiajs/vue3";
+// Mengimpor komponen & helper Inertia.js
+import { Head, Link, useForm, usePage, router } from "@inertiajs/vue3";
 
 // Mengimpor layout halaman login
 import GuestLayout from "@/Layouts/GuestLayout.vue";
@@ -21,6 +21,8 @@ defineProps({
     },
 });
 
+const page = usePage();
+
 // Mengatur kondisi tampil/sembunyinya password
 const showPassword = ref(false);
 
@@ -31,12 +33,45 @@ const form = useForm({
     remember: false,
 });
 
-// Mengirim data login ke backend Laravel
+// Mengirim data login ke backend Laravel (replace: true menimpa riwayat /login)
 const submit = () => {
     form.post(route("login"), {
+        replace: true,
         onFinish: () => form.reset("password"),
     });
 };
+
+// Mencegah halaman login tampil kembali dari bfcache atau riwayat Inertia saat tombol Back ditekan
+const handlePageShow = (event) => {
+    if (event.persisted || page.props.auth?.user) {
+        window.location.replace("/dashboard");
+    }
+};
+
+let removeNavigateListener = null;
+
+onMounted(() => {
+    if (page.props.auth?.user) {
+        window.location.replace("/dashboard");
+        return;
+    }
+
+    // Menangkap navigasi Back/Forward internal Inertia.js
+    removeNavigateListener = router.on("navigate", (event) => {
+        if (event.detail.page.url === "/login" && event.detail.visit.history) {
+            window.location.replace("/login");
+        }
+    });
+
+    window.addEventListener("pageshow", handlePageShow);
+});
+
+onUnmounted(() => {
+    window.removeEventListener("pageshow", handlePageShow);
+    if (removeNavigateListener) {
+        removeNavigateListener();
+    }
+});
 </script>
 
 <template>

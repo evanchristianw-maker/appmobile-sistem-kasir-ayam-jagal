@@ -4,7 +4,10 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\PreventBackHistory;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,10 +23,31 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'prevent.back' => PreventBackHistory::class,
         ]);
+
+        $middleware->redirectUsersTo('/dashboard');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
-    })->create();
+
+        // Pengguna yang sudah login membuka halaman peran lain lewat tombol Back/Forward:
+        // arahkan ke beranda perannya sendiri, bukan menampilkan kotak 403.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            $user = $request->user();
+
+            if ($response->getStatusCode() === 403 && $request->header('X-Inertia') && $user) {
+                // Sesuaikan nilai peran dengan data di tabel users Anda
+                $tujuan = $user->role === 'admin' ? '/dashboard' : '/cashier/transaksi';
+
+                // Cegah perulangan bila yang diminta sudah halaman tujuan itu sendiri
+                if (! $request->is(ltrim($tujuan, '/'))) {
+                    return redirect($tujuan);
+                }
+            }
+
+            return $response;
+        });
+    })->create(); 
