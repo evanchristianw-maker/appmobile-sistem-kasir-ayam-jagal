@@ -5,7 +5,6 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Throwable;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\PreventBackHistory;
 
@@ -36,7 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Pengguna yang sudah login membuka halaman peran lain lewat tombol Back/Forward:
         // arahkan ke beranda perannya sendiri, bukan menampilkan kotak 403.
-        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+        $exceptions->respond(function (Response $response, \Throwable $e, Request $request) {
             $user = $request->user();
 
             if ($response->getStatusCode() === 403 && $request->header('X-Inertia') && $user) {

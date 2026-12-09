@@ -7,32 +7,59 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    /**
+     * Login aplikasi Flutter.
+     */
     public function login(Request $request): JsonResponse
     {
-        $credentials = $request->validate([
+        $validated = $request->validate([
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('username', $credentials['username'])->first();
+        $username = $validated['username'];
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        $throttleKey = Str::transliterate(
+            Str::lower($username) . '|' . $request->ip()
+        );
+
+        // Maksimal lima percobaan login dalam 60 detik.
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terlalu banyak percobaan login. Silakan coba kembali nanti.',
+                'retry_after' => RateLimiter::availableIn($throttleKey),
+            ], 429);
+        }
+
+        $user = User::where('username', $username)->first();
+
+        // Periksa password dan akun.
+        if (!$user || !Hash::check($validated['password'], $user->password)) {
+            RateLimiter::hit($throttleKey, 60);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Username atau password salah.',
             ], 401);
         }
 
+        // Batasi akses aplikasi mobile untuk admin dan kasir.
         if (!in_array($user->role, ['admin', 'kasir'], true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Role pengguna tidak diizinkan.',
+                'message' => 'Role pengguna tidak memiliki akses aplikasi mobile.',
             ], 403);
         }
 
+        RateLimiter::clear($throttleKey);
+
+        // Buat token Sanctum.
         $token = $user->createToken('flutter-app')->plainTextToken;
 
         return response()->json([
@@ -48,6 +75,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Mengambil profil pengguna yang sedang login.
+     */
     public function user(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -63,6 +93,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Logout dan mencabut token aktif.
+     */
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();

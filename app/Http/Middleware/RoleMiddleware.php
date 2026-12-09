@@ -20,14 +20,21 @@ class RoleMiddleware
         }
 
         if (!in_array($user->role, $roles, true)) {
-            // Sesuaikan nilai peran dan alamat dengan proyek Anda
-            $tujuan = $user->role === 'admin' ? '/dashboard' : '/cashier/transaksi';
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda tidak memiliki akses ke fitur ini.',
+                ], 403);
+            }
 
-            // Akses GET ke halaman peran lain (Back, refresh, atau alamat
-            // yang diketik) diarahkan ke beranda peran sendiri.
-            // Pengecekan alamat mencegah loop pengalihan.
-            if ($request->isMethod('get')
-                && !$request->is(ltrim($tujuan, '/'))) {
+            $tujuan = $user->role === 'admin'
+                ? '/dashboard'
+                : '/cashier/transaksi';
+
+            if (
+                $request->isMethod('get')
+                && !$request->is(ltrim($tujuan, '/'))
+            ) {
                 return redirect($tujuan);
             }
 
