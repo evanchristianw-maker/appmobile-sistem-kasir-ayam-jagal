@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable([
     'username',
@@ -30,7 +31,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     // Mengaktifkan factory dan notifikasi Laravel
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * Mengatur factory yang digunakan untuk model User.
