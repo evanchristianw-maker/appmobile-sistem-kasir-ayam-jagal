@@ -1,0 +1,1 @@
+import{B as e,O as t,g as n,y as r}from"./app-BV6qFsYE.js";var i={class:`p-6`},a=`Hasil Transaksi`,o={__name:`Result`,setup(o){return(o,s)=>(t(),r(`div`,i,[n(`h1`,{class:`text-2xl font-bold text-gray-800`},e(a)),n(`p`,{class:`mt-2 text-gray-500`},` Halaman `+e(a)+` UMKM Ayam Jagal. `)]))}};export{o as default};
