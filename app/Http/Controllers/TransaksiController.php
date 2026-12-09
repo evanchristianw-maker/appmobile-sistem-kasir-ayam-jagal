@@ -325,4 +325,37 @@ class TransaksiController extends Controller
             'data' => $updated,
         ], 200);
     }
+
+    // Mengambil daftar transaksi transfer yang menunggu konfirmasi.
+    public function menungguKonfirmasi(Request $request)
+    {
+        $query = Transaksi::with([
+            'detailTransaksis.menu',
+            'user',
+        ])
+            ->where('metode_pembayaran', 'transfer')
+            ->where(
+                'status',
+                Transaksi::STATUS_MENUNGGU_KONFIRMASI
+            )
+            ->where(
+                'status_pembayaran',
+                Transaksi::PEMBAYARAN_MENUNGGU_KONFIRMASI
+            );
+
+        // Kasir hanya melihat transaksi miliknya sendiri.
+        if ($request->user()->role === 'kasir') {
+            $query->where('user_id', $request->user()->id);
+        }
+
+        // Mengurutkan transaksi dari yang terbaru.
+        $transaksi = $query
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $transaksi,
+        ], 200);
+    }
 }
