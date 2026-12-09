@@ -19,20 +19,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'user']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Dashboard admin.
+    // Endpoint khusus Admin.
     Route::middleware('role:admin')->group(function () {
+
+        // Dashboard Admin.
         Route::get('/admin/dashboard', [
             DashboardController::class,
             'index'
         ]);
 
-        // Laporan keuangan.
+        // Laporan Keuangan.
         Route::get('/laporan/keuangan', [
             FinanceApiController::class,
             'index'
         ]);
 
-        // Pengelolaan rekening bank.
+        // Pengelolaan Rekening Bank.
         Route::prefix('/admin/rekening-bank')->group(function () {
             Route::get('/', [
                 RekeningBankApiController::class,
