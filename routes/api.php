@@ -1,8 +1,9 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\KasirDataController;
+use App\Http\Controllers\Api\MenuController as ApiMenuController;
 use App\Http\Controllers\TransaksiController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'user']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
+    // Pengelolaan menu khusus Admin Flutter.
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::get('/menus', [ApiMenuController::class, 'index']);
+        Route::post('/menus', [ApiMenuController::class, 'store']);
+        Route::put('/menus/{menu}', [ApiMenuController::class, 'update']);
+        Route::delete('/menus/{menu}', [ApiMenuController::class, 'destroy']);
+        Route::patch('/menus/{menu}/status', [ApiMenuController::class, 'toggleStatus']);
+    });
     // Dashboard admin.
     Route::get('/admin/dashboard', [DashboardController::class, 'index']);
 
@@ -37,3 +46,4 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/transaksi/{transaksi}/batalkan', [TransaksiController::class, 'batalkan']);
     });
 });
+
