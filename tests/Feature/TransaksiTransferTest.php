@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Menu;
 use App\Models\RekeningBank;
-use App\Models\Transaksi;
 use App\Models\User;
 use App\Notifications\TransactionCompleted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -417,9 +416,8 @@ class TransaksiTransferTest extends TestCase
 
         $response = $this->actingAs($admin)->get('/sales');
 
-        $response->assertInertia(fn ($page) =>
-            $page->component('Admin/Reports/Index')
-                ->has('transactions', 0)
+        $response->assertInertia(fn ($page) => $page->component('Admin/Reports/Index')
+            ->has('transactions', 0)
         );
     }
 
@@ -443,9 +441,8 @@ class TransaksiTransferTest extends TestCase
 
         $response = $this->actingAs($admin)->get('/sales');
 
-        $response->assertInertia(fn ($page) =>
-            $page->component('Admin/Reports/Index')
-                ->has('transactions', 0)
+        $response->assertInertia(fn ($page) => $page->component('Admin/Reports/Index')
+            ->has('transactions', 0)
         );
     }
 

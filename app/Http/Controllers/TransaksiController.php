@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Menu;
+use App\Models\RekeningBank;
 use App\Models\Transaksi;
 use App\Models\User;
 use App\Notifications\TransactionCompleted;
@@ -15,7 +16,7 @@ class TransaksiController extends Controller
 {
     public function store(Request $request)
     {
-        // 1. Validasi request
+        // 1. Validasi request.
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*.menu_id' => [
@@ -48,20 +49,18 @@ class TransaksiController extends Controller
             ],
         ]);
 
-        // 2. Proses transaksi secara atomik
+        // 2. Proses transaksi secara atomik.
         $transaksi = DB::transaction(function () use ($validated, $request) {
-
             $totalHarga = 0;
             $itemsTersimpan = [];
 
-            // 3. Ambil dan kunci menu, lalu hitung total
+            // 3. Ambil dan kunci menu, lalu hitung total.
             foreach ($validated['items'] as $item) {
-
                 $menu = Menu::where('id', $item['menu_id'])
                     ->lockForUpdate()
                     ->first();
 
-                if (!$menu || !$menu->status_menu) {
+                if (! $menu || ! $menu->status_menu) {
                     throw ValidationException::withMessages([
                         'items' => [
                             'Salah satu menu tidak tersedia atau sudah dinonaktifkan.',
@@ -82,15 +81,15 @@ class TransaksiController extends Controller
                 ];
             }
 
-            // 3b. Validasi rekening bank aktif untuk transfer
+            // 3b. Validasi rekening bank aktif untuk transfer.
             $rekeningBank = null;
 
             if ($validated['metode_pembayaran'] === 'transfer') {
-                $rekeningBank = \App\Models\RekeningBank::find(
+                $rekeningBank = RekeningBank::find(
                     $validated['rekening_bank_id']
                 );
 
-                if (!$rekeningBank || !$rekeningBank->status_aktif) {
+                if (! $rekeningBank || ! $rekeningBank->status_aktif) {
                     throw ValidationException::withMessages([
                         'rekening_bank_id' => [
                             'Rekening bank tidak ditemukan atau tidak aktif.',
@@ -99,7 +98,7 @@ class TransaksiController extends Controller
                 }
             }
 
-            // 4. Tentukan nominal pembayaran
+            // 4. Tentukan nominal pembayaran.
             $metodePembayaran = $validated['metode_pembayaran'];
 
             if ($metodePembayaran === 'tunai') {
@@ -117,26 +116,31 @@ class TransaksiController extends Controller
 
                 $kembalian = $uangDibayarkan - $totalHarga;
             } else {
-                // QRIS dan transfer dianggap sudah diverifikasi kasir.
+                // QRIS dan transfer dianggap sudah diverifikasi Kasir.
                 $uangDibayarkan = $totalHarga;
                 $kembalian = 0;
             }
 
-            // 5. Buat nomor transaksi
+            // 5. Buat nomor transaksi.
             $nomorTransaksi = 'TRX-'
-                . now()->format('YmdHis')
-                . '-'
-                . strtoupper(Str::random(5));
+                .now()->format('YmdHis')
+                .'-'
+                .strtoupper(Str::random(5));
 
-            // 6. Simpan header transaksi
-            $statusTransaksi = $metodePembayaran === 'transfer'
-                ? Transaksi::STATUS_MENUNGGU_KONFIRMASI
-                : Transaksi::STATUS_SELESAI;
+            // 6. Semua transaksi baru langsung berstatus selesai.
+            $statusTransaksi = Transaksi::STATUS_SELESAI;
+            $statusPembayaran = Transaksi::PEMBAYARAN_TERKONFIRMASI;
 
-            $statusPembayaran = $metodePembayaran === 'transfer'
-                ? Transaksi::PEMBAYARAN_MENUNGGU_KONFIRMASI
-                : Transaksi::PEMBAYARAN_TERKONFIRMASI;
+            // Catat konfirmasi khusus untuk pembayaran transfer.
+            $dikonfirmasiOleh = $metodePembayaran === 'transfer'
+                ? $request->user()->id
+                : null;
 
+            $dikonfirmasiPada = $metodePembayaran === 'transfer'
+                ? now()
+                : null;
+
+            // 7. Simpan header transaksi.
             $transaksi = Transaksi::create([
                 'nomor_transaksi' => $nomorTransaksi,
                 'user_id' => $request->user()->id,
@@ -161,13 +165,15 @@ class TransaksiController extends Controller
                 ),
                 'status' => $statusTransaksi,
                 'status_pembayaran' => $statusPembayaran,
+                'dikonfirmasi_oleh' => $dikonfirmasiOleh,
+                'dikonfirmasi_pada' => $dikonfirmasiPada,
                 'rekening_bank_id' => $rekeningBank?->id,
                 'nama_bank' => $rekeningBank?->nama_bank,
                 'nomor_rekening' => $rekeningBank?->nomor_rekening,
                 'atas_nama' => $rekeningBank?->atas_nama,
             ]);
 
-            // 7. Simpan detail transaksi
+            // 8. Simpan detail transaksi.
             foreach ($itemsTersimpan as $item) {
                 $transaksi->detailTransaksis()->create([
                     'menu_id' => $item['menu_id'],
@@ -190,7 +196,7 @@ class TransaksiController extends Controller
             return $transaksi;
         });
 
-        // 8. Kirim notifikasi hanya untuk transaksi yang benar-benar selesai
+        // 9. Kirim notifikasi transaksi yang selesai.
         if ($transaksi->status === Transaksi::STATUS_SELESAI) {
             $notificationData = [
                 'nomor_transaksi' => $transaksi->nomor_transaksi,
@@ -207,7 +213,7 @@ class TransaksiController extends Controller
                 });
         }
 
-        // 9. Kembalikan hasil transaksi
+        // 10. Kembalikan hasil transaksi.
         return response()->json([
             'message' => 'Transaksi berhasil dibuat.',
             'data' => $transaksi->load('detailTransaksis.menu'),
@@ -218,7 +224,7 @@ class TransaksiController extends Controller
     {
         $user = $request->user();
 
-        if (!in_array($user->role, ['admin', 'kasir'], true)) {
+        if (! in_array($user->role, ['admin', 'kasir'], true)) {
             abort(403, 'Anda tidak memiliki akses ke aksi ini.');
         }
 
@@ -235,7 +241,9 @@ class TransaksiController extends Controller
 
             if ($locked->metode_pembayaran !== 'transfer') {
                 throw ValidationException::withMessages([
-                    'transaksi' => ['Hanya transaksi transfer yang dapat dikonfirmasi.'],
+                    'transaksi' => [
+                        'Hanya transaksi transfer yang dapat dikonfirmasi.',
+                    ],
                 ]);
             }
 
@@ -244,7 +252,9 @@ class TransaksiController extends Controller
                 $locked->status_pembayaran !== Transaksi::PEMBAYARAN_MENUNGGU_KONFIRMASI
             ) {
                 throw ValidationException::withMessages([
-                    'transaksi' => ['Transaksi tidak dalam status menunggu konfirmasi.'],
+                    'transaksi' => [
+                        'Transaksi tidak dalam status menunggu konfirmasi.',
+                    ],
                 ]);
             }
 
@@ -261,7 +271,8 @@ class TransaksiController extends Controller
         $notificationData = [
             'nomor_transaksi' => $updated->nomor_transaksi,
             'total_harga' => $updated->total_harga,
-            'nama_kasir' => $updated->user?->nama_lengkap ?? $request->user()->nama_lengkap,
+            'nama_kasir' => $updated->user?->nama_lengkap
+                ?? $request->user()->nama_lengkap,
             'metode_pembayaran' => $updated->metode_pembayaran,
             'waktu_transaksi' => $updated->created_at?->toIso8601String(),
         ];
@@ -282,7 +293,7 @@ class TransaksiController extends Controller
     {
         $user = $request->user();
 
-        if (!in_array($user->role, ['admin', 'kasir'], true)) {
+        if (! in_array($user->role, ['admin', 'kasir'], true)) {
             abort(403, 'Anda tidak memiliki akses ke aksi ini.');
         }
 
@@ -299,7 +310,9 @@ class TransaksiController extends Controller
 
             if ($locked->metode_pembayaran !== 'transfer') {
                 throw ValidationException::withMessages([
-                    'transaksi' => ['Hanya transaksi transfer yang dapat dibatalkan.'],
+                    'transaksi' => [
+                        'Hanya transaksi transfer yang dapat dibatalkan.',
+                    ],
                 ]);
             }
 
@@ -308,7 +321,9 @@ class TransaksiController extends Controller
                 $locked->status_pembayaran !== Transaksi::PEMBAYARAN_MENUNGGU_KONFIRMASI
             ) {
                 throw ValidationException::withMessages([
-                    'transaksi' => ['Transaksi tidak dapat dibatalkan.'],
+                    'transaksi' => [
+                        'Transaksi tidak dapat dibatalkan.',
+                    ],
                 ]);
             }
 
@@ -326,7 +341,8 @@ class TransaksiController extends Controller
         ], 200);
     }
 
-    // Mengambil daftar transaksi transfer yang menunggu konfirmasi.
+    // Mengambil daftar transaksi transfer yang masih menunggu konfirmasi.
+    // Digunakan untuk transaksi lama yang dibuat sebelum perubahan alur.
     public function menungguKonfirmasi(Request $request)
     {
         $query = Transaksi::with([
@@ -348,10 +364,7 @@ class TransaksiController extends Controller
             $query->where('user_id', $request->user()->id);
         }
 
-        // Mengurutkan transaksi dari yang terbaru.
-        $transaksi = $query
-            ->latest()
-            ->get();
+        $transaksi = $query->latest()->get();
 
         return response()->json([
             'success' => true,

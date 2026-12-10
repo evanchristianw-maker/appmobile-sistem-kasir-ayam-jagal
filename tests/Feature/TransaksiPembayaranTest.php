@@ -3,10 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Menu;
+use App\Models\RekeningBank;
 use App\Models\User;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class TransaksiPembayaranTest extends TestCase
@@ -134,7 +135,7 @@ class TransaksiPembayaranTest extends TestCase
         $kasir = $this->buatKasir();
         $menu = $this->buatMenu();
 
-        $rekening = \App\Models\RekeningBank::create([
+        $rekening = RekeningBank::create([
             'nama_bank' => 'BCA',
             'nomor_rekening' => '1234567890',
             'atas_nama' => 'PT Ayam Jagal',
@@ -205,7 +206,6 @@ class TransaksiPembayaranTest extends TestCase
         $this->assertDatabaseCount('detail_transaksis', 0);
     }
 
-    
     public function test_transaksi_di_rollback_jika_penyimpanan_detail_gagal(): void
     {
         $kasir = $this->buatKasir();
